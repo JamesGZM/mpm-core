@@ -20,12 +20,13 @@ test("templates/minigame and templates/tool pass static lint and pack cleanly", 
     const packed = await packDirectory(dir, { writeOutput: false });
     assert.ok(packed.files.includes("mod.json"));
     assert.ok(packed.files.includes("main.gd"));
+    assert.ok(!packed.files.includes("smoke_test.gd"), "smoke_test.gd must be excluded from packaged ZIP");
     assert.ok(!packed.files.includes("project.godot"));
     assert.ok(!packed.files.includes("README.md"));
   }
 });
 
-test("new-mod CLI scaffolds valid minigame and tool mods that pass lint", async () => {
+test("new-mod CLI scaffolds valid minigame and tool mods that pass lint and runnable smoke_test.gd", async () => {
   const tmp = await mkdtemp(path.join(os.tmpdir(), "mpm-new-mod-"));
   try {
     const mgOut = path.join(tmp, "laser-tag");
@@ -37,27 +38,46 @@ test("new-mod CLI scaffolds valid minigame and tool mods that pass lint", async 
       rootDir: REPO_ROOT
     });
     assert.ok(mg.files.includes("laser_tag_game.gd"));
+    assert.ok(mg.files.includes("smoke_test.gd"));
     const mgManifest = JSON.parse(await readFile(path.join(mgOut, "mod.json"), "utf8"));
     assert.equal(mgManifest.id, "laser-tag");
     assert.deepEqual(mgManifest.authors, ['Jane "Ace" Doe']);
     assert.equal(mgManifest.minLoaderApi, 2);
     assert.equal(mgManifest.requireVersions["mpm-core"].minVersion, "0.2.0");
+    const mgMain = await readFile(path.join(mgOut, "main.gd"), "utf8");
+    assert.ok(!mgMain.includes("示例小游戏") && !mgMain.includes("範例小遊戲"), "localized placeholder title should be replaced");
     const mgLint = await lintDirectory(mgOut, { baseDir: tmp });
     assert.deepEqual(mgLint.issues, []);
 
     const toolOut = path.join(tmp, "room-timer");
-    await scaffoldMod({
+    const tool = await scaffoldMod({
       id: "room-timer",
       template: "tool",
       outDir: toolOut,
       author: "Bob",
       rootDir: REPO_ROOT
     });
+    assert.ok(tool.files.includes("smoke_test.gd"));
     const toolManifest = JSON.parse(await readFile(path.join(toolOut, "mod.json"), "utf8"));
     assert.equal(toolManifest.id, "room-timer");
     assert.deepEqual(toolManifest.authors, ["Bob"]);
+    const toolMain = await readFile(path.join(toolOut, "main.gd"), "utf8");
+    assert.ok(!toolMain.includes("示例工具") && !toolMain.includes("範例工具"), "localized placeholder title should be replaced");
     const toolLint = await lintDirectory(toolOut, { baseDir: tmp });
     assert.deepEqual(toolLint.issues, []);
+
+    if (GODOT) {
+      for (const [id, dir] of [["laser-tag", mgOut], ["room-timer", toolOut]]) {
+        const smoke = spawnSync(GODOT, [
+          "--headless",
+          "--path", path.join(REPO_ROOT, "src"),
+          "--script", path.join(dir, "smoke_test.gd")
+        ], { encoding: "utf8", timeout: 25000 });
+        assert.equal(smoke.status, 0, `${id} smoke_test.gd failed:\n${smoke.stdout}${smoke.stderr}`);
+        assert.match(smoke.stdout, new RegExp(`${id}: SMOKE_TEST_PASSED`));
+        assert.doesNotMatch(smoke.stderr, /SCRIPT ERROR|Parse Error/);
+      }
+    }
   } finally {
     await rm(tmp, { recursive: true, force: true });
   }

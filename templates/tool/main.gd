@@ -46,6 +46,11 @@ func emit_ping() -> void:
 func _on_lobby_entered(lobby: Node) -> void:
 	if lobby == null or not is_instance_valid(lobby):
 		return
+	if _panel != null and is_instance_valid(_panel):
+		_panel.free()
+		_panel = null
+		_status_label = null
+
 	var panel := PanelContainer.new()
 	panel.name = "SampleToolPanel"
 	panel.custom_minimum_size = Vector2(220.0, 72.0)

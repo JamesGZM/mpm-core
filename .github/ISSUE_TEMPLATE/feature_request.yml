@@ -1,0 +1,26 @@
+name: Feature Request
+description: Propose a new runtime helper, template improvement, or SDK tool capability
+title: "[Feature]: "
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem or modder use case
+      description: What are you building and what limitation did you hit?
+    validations:
+      required: true
+
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed API or workflow
+      description: Sketch the desired GDScript API, manifest field, or CLI behavior.
+    validations:
+      required: true
+
+  - type: textarea
+    id: compatibility
+    attributes:
+      label: Compatibility considerations
+      description: Does this require a new Loader API version, `mpm-core` minor/major bump, or stay backward-compatible?

@@ -39,14 +39,18 @@ function replaceTemplateTokens(content, template, id, author) {
       .replaceAll("sample_minigame", snake)
       .replaceAll("SampleMinigame", pascal)
       .replaceAll("SAMPLE MINIGAME", upper)
-      .replaceAll("Sample Minigame", title);
+      .replaceAll("Sample Minigame", title)
+      .replaceAll("示例小游戏", title)
+      .replaceAll("範例小遊戲", title);
   } else {
     out = out
       .replaceAll("sample-tool", id)
       .replaceAll("sample_tool", snake)
       .replaceAll("SampleTool", pascal)
       .replaceAll("SAMPLE TOOL", upper)
-      .replaceAll("Sample Tool", title);
+      .replaceAll("Sample Tool", title)
+      .replaceAll("示例工具", title)
+      .replaceAll("範例工具", title);
   }
   if (author) {
     out = out.replaceAll("Your Name", author);

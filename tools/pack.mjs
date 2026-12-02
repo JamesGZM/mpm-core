@@ -21,6 +21,9 @@ export const EXCLUDED_PATTERNS = [
   "Symbolic links",
   "project.godot",
   "*_scene.tscn",
+  "*_test.gd",
+  "self_test.gd",
+  "tests/",
   "*.uid",
   "*.sh",
   "*.md"
@@ -30,6 +33,9 @@ export function isSkippedEntry(name) {
   return (
     name.startsWith(".") ||
     name === "project.godot" ||
+    name === "self_test.gd" ||
+    name === "tests" ||
+    name.endsWith("_test.gd") ||
     name.endsWith(".uid") ||
     name.endsWith(".sh") ||
     name.endsWith(".md") ||

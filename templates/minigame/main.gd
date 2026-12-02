@@ -1,6 +1,11 @@
 extends Node
 
 ## Starter Minigame Mod using MPM Core v0.2.0 (`register_minigame`, `create_team_support`, `create_fx_pool`).
+##
+## Note: `sample_minigame_game.gd` (`extends Node3D`) is a headless stage stub demonstrating
+## MPM Core integration. For a full playable Machine Party minigame, wrap or subclass the
+## game's Minigame lifecycle contract (`host_loaded`, `minigame_loaded`, `minigame_ready`,
+## `minigame_finished`, `player_scored`, `player_scores_finalized`).
 
 const MOD_ID := "sample-minigame"
 const REG_RES_DIR := "res://mods_sample_minigame/"
@@ -31,6 +36,23 @@ func _brief_content() -> String:
 		"基于 MPM Core 构建的最小示例小游戏。",
 		"基於 MPM Core 建構的最小範例小遊戲。"
 	)
+
+
+func _controls_data() -> Array:
+	return [
+		{
+			"control_text": _pick_locale("MOVE [WASD / ARROWS]", "移动 [WASD / 方向键]", "移動 [WASD / 方向鍵]"),
+			"controller_text": "MOVE",
+			"keyboard_icons": ["KeyboardWASD", "KeyboardArrows"],
+			"controller_icons": ["ControllerAnalog"],
+		},
+		{
+			"control_text": _pick_locale("ACTION [SPACE]", "动作 [空格]", "動作 [空白鍵]"),
+			"controller_text": "ACTION",
+			"keyboard_icons": [],
+			"controller_icons": ["ControllerFaceSouth"],
+		},
+	]
 
 
 func _register_helper_script(loader) -> void:
@@ -77,6 +99,7 @@ func _register_into_hub(loader) -> void:
 		"default_rounds": 1,
 		"display_name": Callable(self, "_display_name"),
 		"brief_content": Callable(self, "_brief_content"),
+		"controls_data": Callable(self, "_controls_data"),
 		"admission": {
 			"mode_support": "both",
 			"min_total_players": 1,

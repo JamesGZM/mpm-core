@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { mkdtemp, rm, writeFile } from "node:fs/promises";
+import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { buildDeterministicZip, packCore, packDirectory } from "../tools/pack.mjs";
@@ -63,7 +63,7 @@ test("packDirectory rejects mismatched CORE_VERSION vs mod.json version", async 
   }
 });
 
-test("packDirectory excludes *.uid, project.godot, *_scene.tscn, *.sh, *.md, and dotfiles", async () => {
+test("packDirectory excludes test scripts, tests/, *.uid, project.godot, *_scene.tscn, *.sh, *.md, and dotfiles", async () => {
   const tmp = await mkdtemp(path.join(os.tmpdir(), "mpm-pack-exclude-"));
   try {
     await writeFile(path.join(tmp, "mod.json"), JSON.stringify({
@@ -73,6 +73,10 @@ test("packDirectory excludes *.uid, project.godot, *_scene.tscn, *.sh, *.md, and
     }));
     await writeFile(path.join(tmp, "main.gd"), "extends Node\n");
     await writeFile(path.join(tmp, "main.gd.uid"), "uid://abc123\n");
+    await writeFile(path.join(tmp, "smoke_test.gd"), "extends SceneTree\n");
+    await writeFile(path.join(tmp, "self_test.gd"), "extends RefCounted\n");
+    await mkdir(path.join(tmp, "tests"), { recursive: true });
+    await writeFile(path.join(tmp, "tests", "unit.gd"), "extends SceneTree\n");
     await writeFile(path.join(tmp, "project.godot"), "config_version=5\n");
     await writeFile(path.join(tmp, "preview_scene.tscn"), "[gd_scene format=3]\n");
     await writeFile(path.join(tmp, "run.sh"), "#!/bin/sh\n");

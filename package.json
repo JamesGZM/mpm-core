@@ -1,9 +1,22 @@
 {
   "name": "mpm-core",
   "version": "0.2.0",
+  "private": true,
   "description": "Standalone MIT-licensed runtime library and mod development SDK for Machine Party.",
   "type": "module",
   "license": "MIT",
+  "author": "MachineParty Mod Team",
+  "homepage": "https://github.com/JamesGZM/mpm-core#readme",
+  "bugs": {
+    "url": "https://github.com/JamesGZM/mpm-core/issues"
+  },
+  "keywords": [
+    "machine-party",
+    "godot",
+    "gdscript",
+    "modding",
+    "mod-sdk"
+  ],
   "engines": {
     "node": ">=22.0.0"
   },

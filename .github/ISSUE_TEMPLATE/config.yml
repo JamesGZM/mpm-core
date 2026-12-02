@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Machine Party Mod Manager Issues & Catalog Submissions
+    url: https://github.com/JamesGZM/machine-party-mod-manager/issues
+    about: Report desktop Mod Manager bugs, loader install issues, or submit a mod to the official catalog.
+  - name: Security Advisories
+    url: https://github.com/JamesGZM/mpm-core/security/advisories
+    about: Privately report security or release-integrity vulnerabilities.
