@@ -1,0 +1,42 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Install Godot 4.5.2 headless
+        run: |
+          set -euo pipefail
+          GODOT_VER="4.5.2-stable"
+          ZIP="Godot_v${GODOT_VER}_linux.x86_64.zip"
+          curl -fsSL "https://github.com/godotengine/godot/releases/download/${GODOT_VER}/${ZIP}" -o "/tmp/${ZIP}"
+          unzip -q "/tmp/${ZIP}" -d /tmp/godot
+          chmod +x "/tmp/godot/Godot_v${GODOT_VER}_linux.x86_64"
+          echo "GODOT_BIN=/tmp/godot/Godot_v${GODOT_VER}_linux.x86_64" >> "$GITHUB_ENV"
+
+      - name: Static lint
+        run: npm run lint
+
+      - name: Deterministic pack check
+        run: |
+          node tools/pack.mjs > /tmp/pack1.json
+          cp dist/*.zip /tmp/pack1.zip
+          node tools/pack.mjs > /tmp/pack2.json
+          cmp /tmp/pack1.zip dist/*.zip
+          cmp /tmp/pack1.json /tmp/pack2.json
+          node -e 'JSON.parse(require("node:fs").readFileSync("/tmp/pack2.json", "utf8"))'
+          cat /tmp/pack2.json
+
+      - name: Run test suite (Node + Godot headless)
+        run: npm test

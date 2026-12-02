@@ -1,0 +1,17 @@
+{
+  "id": "sample-minigame",
+  "name": "Sample Minigame",
+  "version": "0.1.0",
+  "authors": ["Your Name"],
+  "license": "MIT",
+  "entry": "main.gd",
+  "priority": 0,
+  "minLoaderApi": 2,
+  "gameVersions": ["v2.1.2"],
+  "requires": ["mpm-core"],
+  "requireVersions": {
+    "mpm-core": {
+      "minVersion": "0.2.0"
+    }
+  }
+}

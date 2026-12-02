@@ -1,0 +1,69 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Install Godot 4.5.2 headless
+        run: |
+          set -euo pipefail
+          GODOT_VER="4.5.2-stable"
+          ZIP="Godot_v${GODOT_VER}_linux.x86_64.zip"
+          curl -fsSL "https://github.com/godotengine/godot/releases/download/${GODOT_VER}/${ZIP}" -o "/tmp/${ZIP}"
+          unzip -q "/tmp/${ZIP}" -d /tmp/godot
+          chmod +x "/tmp/godot/Godot_v${GODOT_VER}_linux.x86_64"
+          echo "GODOT_BIN=/tmp/godot/Godot_v${GODOT_VER}_linux.x86_64" >> "$GITHUB_ENV"
+
+      - name: Verify tag matches src/mod.json and package.json
+        run: |
+          set -euo pipefail
+          TAG_VER="${GITHUB_REF_NAME#v}"
+          MOD_VER="$(node -e 'const fs = require("node:fs"); console.log(JSON.parse(fs.readFileSync("src/mod.json", "utf8")).version)')"
+          PKG_VER="$(node -e 'const fs = require("node:fs"); console.log(JSON.parse(fs.readFileSync("package.json", "utf8")).version)')"
+          if [[ "$TAG_VER" != "$MOD_VER" ]]; then
+            echo "Tag ${GITHUB_REF_NAME} does not match src/mod.json version ${MOD_VER}" >&2
+            exit 1
+          fi
+          if [[ "$TAG_VER" != "$PKG_VER" ]]; then
+            echo "Tag ${GITHUB_REF_NAME} does not match package.json version ${PKG_VER}" >&2
+            exit 1
+          fi
+
+      - name: Static lint and full test suite
+        run: |
+          npm run lint
+          npm test
+
+      - name: Build deterministic ZIP and SHA256SUMS.txt
+        run: |
+          set -euo pipefail
+          mkdir -p dist
+          node tools/pack.mjs > dist/release-meta.json
+          node -e 'JSON.parse(require("node:fs").readFileSync("dist/release-meta.json", "utf8"))'
+          cat dist/release-meta.json
+          (cd dist && sha256sum mpm-core-*.zip > SHA256SUMS.txt)
+          cat dist/SHA256SUMS.txt
+
+      - name: Publish GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "${GITHUB_REF_NAME}" \
+            dist/mpm-core-*.zip \
+            dist/SHA256SUMS.txt \
+            --title "mpm-core ${GITHUB_REF_NAME}" \
+            --generate-notes

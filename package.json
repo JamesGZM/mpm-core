@@ -1,0 +1,21 @@
+{
+  "name": "mpm-core",
+  "version": "0.2.0",
+  "description": "Standalone MIT-licensed runtime library and mod development SDK for Machine Party.",
+  "type": "module",
+  "license": "MIT",
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/JamesGZM/mpm-core.git"
+  },
+  "scripts": {
+    "test": "node --test tests/*.test.mjs",
+    "lint": "node tools/lint.mjs",
+    "pack": "node tools/pack.mjs",
+    "verify": "npm run lint && npm run pack && npm test",
+    "new-mod": "node tools/new-mod.mjs"
+  }
+}
